@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: watts_demo_postgres
+    environment:
+      POSTGRES_DB: watts_demo
+      POSTGRES_USER: ${POSTGRES_USER:-watts_demo_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-watts_demo_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - watts_demo_pgdata:/var/lib/postgresql/data
+      - ./demo/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-watts_demo_app} -d watts_demo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: watts_demo_backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_MODE: demo
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a secure random JWT_SECRET_KEY in .env}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-watts_demo_app}:${POSTGRES_PASSWORD:-watts_demo_pass}@postgres:5432/watts_demo
+      DATABASE_RO_URL: postgresql+psycopg://watts_demo_ro:watts_ro_demo_pass@postgres:5432/watts_demo
+      ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-WattsDemo2026!}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-WattsAdmin2026!}
+    ports:
+      - "8000:8000"
+    volumes:
+      - watts_demo_artifacts:/app/ai_engine/ml/artifacts
+      - watts_demo_reports:/app/generated_reports
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: watts_demo_frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  watts_demo_pgdata:
+  watts_demo_artifacts:
+  watts_demo_reports:

@@ -1,0 +1,89 @@
+# =========================
+# Secrets & Environnements
+# =========================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+secrets/
+
+# =========================
+# Donnees sensibles / Prod
+# =========================
+data/prod/
+models/prod/
+docs_prod/
+backups/
+dumps/
+*.dump
+*.dump.sql
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.csv
+*.xlsx
+*.xls
+*.parquet
+!demo/fixtures/*.json
+
+# =========================
+# Artefacts ML locaux
+# =========================
+# Le modele Demo est genere de facon reproductible par script.
+# Ne jamais pousser de gros binaires ni d'artefacts industriels.
+*.pkl
+*.joblib
+*.onnx
+*.h5
+*.pt
+*.bin
+ai_engine/ml/artifacts/
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# =========================
+# Node / Frontend
+# =========================
+node_modules/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+.vite/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# =========================
+# Rapports & Sorties temp
+# =========================
+generated_reports/
+logs/
+*.log
+tmp/
+temp/
+
+# =========================
+# IDE / OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
