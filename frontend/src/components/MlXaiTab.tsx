@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts'
 import { Brain, Sparkles, Info } from 'lucide-react'
 import { api } from '../api/client'
@@ -33,6 +33,25 @@ export const MlXaiTab: React.FC<MlXaiTabProps> = ({
     category: selectedInspection?.category ?? 'Power Modules',
     line_code: selectedInspection?.line_code ?? 'LINE-B',
   })
+
+  useEffect(() => {
+    if (selectedInspection) {
+      setForm({
+        temperature_c: selectedInspection.temperature_c,
+        vibration_mms: selectedInspection.vibration_mms,
+        voltage_v: selectedInspection.voltage_v,
+        current_a: selectedInspection.current_a,
+        humidity_pct: selectedInspection.humidity_pct,
+        cycle_time_sec: selectedInspection.cycle_time_sec,
+        solder_quality_score: selectedInspection.solder_quality_score,
+        ambient_noise_db: selectedInspection.ambient_noise_db,
+        operating_hours: selectedInspection.operating_hours,
+        maintenance_age_days: selectedInspection.maintenance_age_days,
+        category: selectedInspection.category,
+        line_code: selectedInspection.line_code,
+      })
+    }
+  }, [selectedInspection])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

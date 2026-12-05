@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Sliders, ShieldAlert, ArrowRight } from 'lucide-react'
 import { api } from '../api/client'
 import type { InspectionItem, WhatIfResult } from '../types'
@@ -10,6 +10,12 @@ interface WhatIfTabProps {
 
 export const WhatIfTab: React.FC<WhatIfTabProps> = ({ selectedInspection, products }) => {
   const [sku, setSku] = useState(selectedInspection?.sku ?? products[0]?.sku ?? 'WE-DEMO-001')
+
+  useEffect(() => {
+    if (selectedInspection?.sku) {
+      setSku(selectedInspection.sku)
+    }
+  }, [selectedInspection])
   const [tempPct, setTempPct] = useState(10)
   const [vibPct, setVibPct] = useState(0)
   const [solderPct, setSolderPct] = useState(0)

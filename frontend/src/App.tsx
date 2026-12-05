@@ -167,10 +167,17 @@ export const App: React.FC = () => {
       } else if (act.action === 'SHOW_PREDICTED_ONLY') {
         nextFilters.predicted_only = Boolean(act.params.predicted_only)
         setActiveTab('dashboard')
+      } else if (act.action === 'SHOW_ANOMALIES') {
+        setActiveTab('dashboard')
       } else if (act.action === 'OPEN_TAB') {
         const t = String(act.params.tab || 'dashboard')
         if (t === 'alerts' || t === 'ml' || t === 'whatif' || t === 'reports' || t === 'dashboard') {
           setActiveTab(t)
+          if (t === 'reports') {
+            api.listReports().then(setReports).catch(() => null)
+          } else if (t === 'alerts') {
+            api.alerts().then((a) => setAlerts(a as SmartAlertItem[])).catch(() => null)
+          }
         } else if (t === 'evaluation') {
           setActiveTab('reports')
         }

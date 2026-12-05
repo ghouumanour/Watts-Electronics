@@ -80,6 +80,12 @@ def _deterministic_nl_to_sql(question: str) -> str:
             "FROM smart_alerts ORDER BY detected_at DESC LIMIT 15"
         )
 
+    if "combien" in q and ("prédit" in q or "predit" in q or "prédiction" in q or "prediction" in q):
+        return (
+            "SELECT COUNT(*) AS ml_predicted_defective_count "
+            "FROM ml_predictions WHERE predicted_defective = TRUE LIMIT 1"
+        )
+
     if "combien" in q and ("défaillant" in q or "defaillant" in q or "défaut" in q):
         return (
             "SELECT COUNT(*) AS defective_count "
@@ -90,6 +96,14 @@ def _deterministic_nl_to_sql(question: str) -> str:
         return (
             "SELECT COUNT(DISTINCT product_id) AS distinct_products, COUNT(*) AS total_inspections "
             "FROM quality_inspections LIMIT 1"
+        )
+
+    if "taux" in q and ("prédiction" in q or "prediction" in q or "positif" in q or "positive" in q):
+        return (
+            "SELECT COUNT(*) AS total_predictions, "
+            "SUM(CASE WHEN predicted_defective THEN 1 ELSE 0 END) AS predicted_positive_count, "
+            "ROUND(CAST(100.0 * SUM(CASE WHEN predicted_defective THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS NUMERIC), 2) AS ml_positive_rate_pct "
+            "FROM ml_predictions LIMIT 1"
         )
 
     if "taux" in q and ("défaillance" in q or "defaillance" in q or "échec" in q):

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Bot, Send, Plus, Database, BookOpen, Wand2 } from 'lucide-react'
 import { api } from '../api/client'
 import type { ChatResponse, CopilotAction } from '../types'
@@ -31,6 +31,7 @@ const QUICK_PROMPTS = [
 
 export const ChatbotPanel: React.FC<ChatbotPanelProps> = ({ onApplyCopilotActions }) => {
   const [sessionUuid, setSessionUuid] = useState<string | null>(null)
+  const [sessions, setSessions] = useState<{ session_uuid: string; title: string; updated_at: string }[]>([])
   const [messages, setMessages] = useState<MessageEntry[]>([
     {
       sender: 'assistant',
@@ -42,6 +43,51 @@ export const ChatbotPanel: React.FC<ChatbotPanelProps> = ({ onApplyCopilotAction
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
 
+  const refreshSessions = () => {
+    api.chatSessions().then(setSessions).catch(() => null)
+  }
+
+  useEffect(() => {
+    refreshSessions()
+  }, [])
+
+  const handleLoadSession = async (uuid: string) => {
+    if (!uuid) {
+      handleNewChat()
+      return
+    }
+    try {
+      const data = (await api.chatSessionHistory(uuid)) as {
+        session_uuid: string
+        messages: {
+          sender: 'user' | 'assistant'
+          message_text: string
+          intent?: string
+          confidence?: number
+          llm_mode?: string
+          generated_sql?: string | null
+          sources?: { title: string; source_path: string; score?: number }[]
+          copilot_actions?: CopilotAction[]
+        }[]
+      }
+      setSessionUuid(data.session_uuid)
+      setMessages(
+        data.messages.map((m) => ({
+          sender: m.sender,
+          text: m.message_text,
+          intent: m.intent,
+          confidence: m.confidence,
+          llm_mode: m.llm_mode,
+          generated_sql: m.generated_sql,
+          sources: m.sources,
+          copilot_actions: m.copilot_actions,
+        }))
+      )
+    } catch {
+      // keep current session
+    }
+  }
+
   const sendQuestion = async (text: string) => {
     const trimmed = text.trim()
     if (!trimmed || loading) return
@@ -52,6 +98,7 @@ export const ChatbotPanel: React.FC<ChatbotPanelProps> = ({ onApplyCopilotAction
     try {
       const res = (await api.chatAsk(trimmed, sessionUuid)) as ChatResponse
       setSessionUuid(res.session_uuid)
+      refreshSessions()
       setMessages((prev) => [
         ...prev,
         {
@@ -103,13 +150,30 @@ export const ChatbotPanel: React.FC<ChatbotPanelProps> = ({ onApplyCopilotAction
             <p className="text-[11px] text-slate-400">Orchestrateur • Text-to-SQL • RAG • SHAP</p>
           </div>
         </div>
-        <button
-          onClick={handleNewChat}
-          title="Nouvelle conversation"
-          className="p-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
-        >
-          <Plus className="w-4 h-4" />
-        </button>
+        <div className="flex items-center gap-1.5">
+          {sessions.length > 0 && (
+            <select
+              value={sessionUuid ?? ''}
+              onChange={(e) => handleLoadSession(e.target.value)}
+              aria-label="Historique des sessions"
+              className="max-w-[140px] rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-300"
+            >
+              <option value="">Session actuelle</option>
+              {sessions.map((s) => (
+                <option key={s.session_uuid} value={s.session_uuid}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            onClick={handleNewChat}
+            title="Nouvelle conversation"
+            className="p-1.5 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800"
+          >
+            <Plus className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       {/* Suggestions rapides */}

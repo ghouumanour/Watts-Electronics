@@ -49,6 +49,14 @@ def test_sql_api_endpoint_and_injection_protection(client: TestClient, viewer_he
     assert body["row_count"] > 0
     assert "SELECT" in body["sql"].upper()
 
+    ml_sql = client.post(
+        "/api/v1/sql/query",
+        headers=viewer_headers,
+        json={"question": "Combien sont prédits défaillants ?"},
+    )
+    assert ml_sql.status_code == 200, ml_sql.text
+    assert "ml_predictions" in ml_sql.json()["sql"].lower()
+
     blocked = client.post(
         "/api/v1/sql/query",
         headers=viewer_headers,
